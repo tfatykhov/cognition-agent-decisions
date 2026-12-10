@@ -42,7 +42,7 @@ from .mcp_schemas import (
     PreActionInput,
     QueryDecisionsInput,
     ReadyInput,
-    RecordThoughtInput,
+    RecordNoteInput,
     ReviewOutcomeInput,
     UpdateDecisionInput,
 )
@@ -280,15 +280,14 @@ async def list_tools() -> list[Tool]:
             inputSchema=_deref_schema(UpdateDecisionInput.model_json_schema()),
         ),
         Tool(
-            name="record_thought",
+            name="record_note",
             description=(
-                "Record a short rationale note for the decision log. In "
-                "pre-decision mode (no decision_id), notes accumulate and "
-                "auto-attach to the next recorded decision. In post-decision "
-                "mode (with decision_id), appends to the existing decision's "
-                "rationale trace."
+                "Add a one-line note to a decision record (a requirement, the "
+                "choice, or a rejected option). Without decision_id, notes "
+                "attach to the next recorded decision. With decision_id, the "
+                "note is appended to that decision."
             ),
-            inputSchema=_deref_schema(RecordThoughtInput.model_json_schema()),
+            inputSchema=_deref_schema(RecordNoteInput.model_json_schema()),
         ),
         # F046: Pre-action hook
         Tool(
@@ -410,8 +409,8 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
         if name == "update_decision":
             return await _handle_update_decision_mcp(arguments)
 
-        if name == "record_thought":
-            return await _handle_record_thought_mcp(arguments)
+        if name == "record_note":
+            return await _handle_record_note_mcp(arguments)
 
         if name == "pre_action":
             return await _handle_pre_action_mcp(arguments)
@@ -965,11 +964,11 @@ async def _handle_update_decision_mcp(arguments: dict[str, Any]) -> list[TextCon
     return [TextContent(type="text", text=json.dumps(result))]
 
 
-async def _handle_record_thought_mcp(arguments: dict[str, Any]) -> list[TextContent]:
-    """Handle record_thought tool call (F028)."""
+async def _handle_record_note_mcp(arguments: dict[str, Any]) -> list[TextContent]:
+    """Handle record_note tool call (F028)."""
     from .cstp.deliberation_tracker import track_reasoning
 
-    input_data = RecordThoughtInput(**arguments)
+    input_data = RecordNoteInput(**arguments)
     agent_id = get_caller_agent_id()
 
     if input_data.decision_id:

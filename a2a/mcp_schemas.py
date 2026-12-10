@@ -134,8 +134,8 @@ class ReasonInput(BaseModel):
     )
 
 
-class DeliberationInputSchema(BaseModel):
-    """An input/evidence gathered during deliberation."""
+class RecordInputSchema(BaseModel):
+    """An input or piece of evidence gathered before the decision."""
 
     id: str = Field(
         ...,
@@ -152,8 +152,8 @@ class DeliberationInputSchema(BaseModel):
     )
 
 
-class DeliberationStepSchema(BaseModel):
-    """A step in the deliberation process."""
+class RecordStepSchema(BaseModel):
+    """A step in the decision record."""
 
     step: int = Field(
         ...,
@@ -179,16 +179,16 @@ class DeliberationStepSchema(BaseModel):
     )
 
 
-class DeliberationSchema(BaseModel):
-    """Full rationale trace: evidence gathered and the steps that combined it."""
+class DecisionRecordSchema(BaseModel):
+    """Decision record: evidence gathered and the steps that combined it."""
 
-    inputs: list[DeliberationInputSchema] | None = Field(
+    inputs: list[RecordInputSchema] | None = Field(
         default=None,
-        description="Evidence/inputs gathered during deliberation",
+        description="Evidence/inputs gathered before the decision",
     )
-    steps: list[DeliberationStepSchema] | None = Field(
+    steps: list[RecordStepSchema] | None = Field(
         default=None,
-        description="Rationale steps showing how inputs were combined",
+        description="Steps showing how inputs were combined",
     )
     total_duration_ms: int | None = Field(
         default=None,
@@ -248,18 +248,18 @@ class LogDecisionInput(BaseModel):
     )
     agent_id: str | None = Field(
         default=None,
-        description="Label for multi-agent deliberation isolation within this "
+        description="Label for multi-agent isolation within this "
         "connection's token; the decision is recorded under the token's agent. "
         "Use when multiple agents share an MCP connection.",
     )
     decision_id: str | None = Field(
         default=None,
-        description="Decision ID from pre_action to scope deliberation consumption. "
+        description="Decision ID from pre_action to scope which tracked notes attach. "
         "Ensures only notes tracked for THIS decision are attached.",
     )
-    deliberation: DeliberationSchema | None = Field(
+    deliberation: DecisionRecordSchema | None = Field(
         default=None,
-        description="Rationale trace: inputs gathered, steps taken, and timing",
+        description="Decision record: inputs gathered, steps taken, and timing",
     )
     bridge: "BridgeSchema | None" = Field(
         default=None,
@@ -416,14 +416,14 @@ class UpdateDecisionInput(BaseModel):
     )
 
 
-class RecordThoughtInput(BaseModel):
-    """Input for the record_thought tool (F028)."""
+class RecordNoteInput(BaseModel):
+    """Input for the record_note tool (F028)."""
 
     text: str = Field(
         ...,
         min_length=1,
         max_length=MAX_TEXT_CHARS,
-        description="Rationale note text to record",
+        description="One-line note text",
     )
     agent_id: str | None = Field(
         default=None,
@@ -437,7 +437,7 @@ class RecordThoughtInput(BaseModel):
         default=None,
         description=(
             "Decision ID to scope the note to. In post-decision mode "
-            "(decision already recorded), appends to the existing rationale trace. "
+            "(decision already recorded), appends to that decision's record. "
             "In pre-decision mode, scopes the tracker bucket so only "
             "recordDecision with matching decision_id consumes these notes."
         ),
@@ -522,7 +522,7 @@ class PreActionInput(BaseModel):
     agent_id: str | None = Field(
         default=None,
         description=(
-            "Label for this agent's deliberation bucket when several agents "
+            "Label for this agent's note bucket when several agents "
             "share one MCP connection. Decisions are always recorded under the "
             "connection's token, not this label."
         ),

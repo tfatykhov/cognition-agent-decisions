@@ -2,19 +2,19 @@
 # Ensures agents follow the pre-decision protocol (query + check before recording)
 
 - id: require-deliberation
-  description: All decisions MUST have prior deliberation (query + check before recording)
+  description: Decisions must follow a query and a guardrail check (query + check before recording)
   condition:
     phase: record
     has_deliberation: false
   action: block
-  message: "No deliberation inputs detected. Run pre-decision protocol: cstp.py pre \"what you plan to do\" BEFORE recording."
+  message: "No prior query or check detected. Run pre-decision protocol: cstp.py pre \"what you plan to do\" BEFORE recording."
 
-# F028: Reasoning Capture Enforcement
+# F028: Decision note enforcement
 - id: recommend-reasoning
-  description: Decisions with deliberation should include reasoning steps
+  description: Decisions should include at least one decision note
   condition:
     phase: record
     has_deliberation: true
     has_reasoning: false
   action: warn
-  message: "Deliberation detected but no reasoning captured. Use cstp.py think \"your thought process\" to record chain-of-thought"
+  message: "No decision note recorded. Use record_note to add a one-line note: the requirement, the choice, or a rejected option"

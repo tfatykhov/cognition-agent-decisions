@@ -82,7 +82,7 @@ Same config in `~/Library/Application Support/Claude/claude_desktop_config.json`
 claude --plugin-dir ./path-to-forge-plugin
 ```
 
-FORGE automates the workflow via hooks - cognitive context loads at session start, guardrails check before risky operations, micro-thoughts stream during work, and reflection is enforced at session end. See the [FORGE repo](https://github.com/tfatykhov/cognition-engines-marketplace) for details.
+FORGE automates the workflow via hooks - cognitive context loads at session start, guardrails check before risky operations, short decision notes are added during work, and reflection is enforced at session end. See the [FORGE repo](https://github.com/tfatykhov/cognition-engines-marketplace) for details.
 
 ## How It Works
 
@@ -92,8 +92,8 @@ Session start    → get_session_context       (load cognitive context)
 Decision point   → pre_action                (query + guardrails + record)
                    (auto_record: true)        → returns decisionId
        ↓
-During work      → record_thought            (capture reasoning)
-                   (decision_id: from above)  → thoughts attach in real-time
+During work      → record_note               (one-line notes)
+                   (decision_id: from above)  → notes attach to it
        ↓
 After work       → update_decision           (finalize decision text)
                    (id: decisionId)
@@ -107,7 +107,7 @@ When multiple agents share an MCP connection, pass `agent_id` to scope deliberat
 
 ```
 pre_action(agent_id: "planner", ...)      → decisionId: "abc123"
-record_thought(agent_id: "planner", decision_id: "abc123", ...)
+record_note(agent_id: "planner", decision_id: "abc123", ...)
 update_decision(id: "abc123", ...)
 ```
 
@@ -133,7 +133,7 @@ Each agent's thoughts are tracked separately via composite keys (`agent:{id}:dec
 | `get_decision` | Full decision details by ID |
 | `get_reason_stats` | Which reasoning types predict success |
 | `update_decision` | Update decision text/context after work |
-| `record_thought` | Capture reasoning steps during work |
+| `record_note` | Add a one-line note to a decision |
 
 ### Graph Tools
 
