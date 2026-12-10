@@ -200,12 +200,12 @@ def parse_guardrail(data: dict) -> Guardrail:
 
     # Handle nested format
     if "condition" in data and isinstance(data["condition"], dict):
-        for field, value in data["condition"].items():
-            conditions.append(parse_condition(field, value))
+        for name, value in data["condition"].items():
+            conditions.append(parse_condition(name, value))
 
     if "requires" in data and isinstance(data["requires"], dict):
-        for field, value in data["requires"].items():
-            requirements.append(GuardrailRequirement(field, value))
+        for name, value in data["requires"].items():
+            requirements.append(GuardrailRequirement(name, value))
 
     if "scope" in data:
         scope = data["scope"] if isinstance(data["scope"], list) else [data["scope"]]
@@ -213,11 +213,11 @@ def parse_guardrail(data: dict) -> Guardrail:
     # Handle flat format (condition_* and requires_* prefixes)
     for key, value in data.items():
         if key.startswith("condition_"):
-            field = key[10:]  # Remove "condition_" prefix
-            conditions.append(parse_condition(field, value))
+            name = key[10:]  # Remove "condition_" prefix
+            conditions.append(parse_condition(name, value))
         elif key.startswith("requires_"):
-            field = key[9:]  # Remove "requires_" prefix
-            requirements.append(GuardrailRequirement(field, value))
+            name = key[9:]  # Remove "requires_" prefix
+            requirements.append(GuardrailRequirement(name, value))
 
     return Guardrail(
         id=data.get("id", "unknown"),
