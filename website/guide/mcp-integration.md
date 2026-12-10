@@ -40,7 +40,7 @@ Streamable HTTP - handles both POST (tool calls) and GET (SSE events).
 | `get_decision` | Full decision details by ID |
 | `get_reason_stats` | Which reason types predict success |
 | `update_decision` | Update tags/pattern on existing decisions |
-| `record_thought` | Capture chain-of-thought reasoning steps |
+| `record_note` | Add a one-line note to a decision |
 
 ## Recommended Workflow
 
@@ -52,8 +52,8 @@ Maintenance      → ready                     (check for overdue reviews, drift
 Decision point   → pre_action                (query + guardrails + record)
                    (auto_record: true)        → returns decisionId
        ↓
-During work      → record_thought            (capture reasoning)
-                   (decision_id: from above)  → thoughts attach in real-time
+During work      → record_note               (one-line notes)
+                   (decision_id: from above)  → notes attach to it
        ↓
 After work       → update_decision           (finalize decision text)
                    (id: decisionId)
@@ -69,7 +69,7 @@ When multiple agents share a single MCP connection (e.g. Claude Code sub-agents)
 
 ```
 pre_action(agent_id: "planner", ...)           → decisionId: "abc123"
-record_thought(agent_id: "planner", decision_id: "abc123", text: "...")
+record_note(agent_id: "planner", decision_id: "abc123", text: "...")
 update_decision(id: "abc123", ...)
 ```
 
@@ -82,7 +82,7 @@ Each agent's thoughts are tracked via composite keys (`agent:{id}:decision:{id}`
 - You need full manual control over all fields
 - No deliberation tracking is needed
 
-For the standard flow, `pre_action(auto_record: true)` + `record_thought` + `update_decision` is always preferred.
+For the standard flow, `pre_action(auto_record: true)` + `record_note` + `update_decision` is always preferred.
 
 ## Claude Code CLI
 
@@ -212,7 +212,7 @@ Returns: markdown-formatted cognitive context ready for system prompt injection,
 |-------|-------------|-----------|
 | **Fetch** | Load cognitive context at session start | `get_session_context` |
 | **Orient** | Check guardrails before non-trivial decisions | `pre_action` |
-| **Resolve** | Stream micro-thought deliberation (10+ signals/decision) | `record_thought` |
+| **Resolve** | Add up to three one-line notes: requirement, choice, rejected option | `record_note` |
 | **Go** | Execute with confidence, gate HIGH/CRITICAL on confirmation | `update_decision` |
 | **Extract** | Review outcomes, distill patterns | `review_outcome` |
 

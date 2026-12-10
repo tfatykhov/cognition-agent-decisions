@@ -37,7 +37,7 @@ docker compose logs -f demo-agent
 
 The agent cycles through 5 scenarios:
 
-1. **Architecture Decision** - Full `pre_action` → `record_thought` → `update_decision` flow
+1. **Architecture Decision** - Full `pre_action` → `record_note` → `update_decision` flow
 2. **Guardrail Block** - High-stakes + low-confidence decision gets blocked
 3. **Review Decisions** - Query similar decisions, check calibration
 4. **Session Context** - Fetch accumulated decision intelligence

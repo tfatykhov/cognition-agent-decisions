@@ -265,7 +265,7 @@ Full cognitive context for session start or task switch. Returns agent profile, 
 ```
 1. Session start    → get_session_context (load context into system prompt)
 2. Decision point   → pre_action (gate + record + get relevant history)
-3. During work      → record_thought (capture reasoning)
+3. During work      → record_note (one-line decision notes)
 4. After work       → update_decision (finalize decision text and context)
 5. Later            → review_outcome (record success/failure for calibration)
 ```
@@ -529,7 +529,7 @@ python -m uvicorn a2a.server:app --host 0.0.0.0 --port 9991
 | `get_decision` | `cstp.getDecision` | `a2a/cstp/decision_service.py` | Granular |
 | `get_reason_stats` | `cstp.getReasonStats` | `a2a/cstp/reason_stats_service.py` | Granular |
 | `update_decision` | `cstp.updateDecision` | `a2a/cstp/decision_service.py` | Granular |
-| `record_thought` | `cstp.recordThought` | `a2a/cstp/deliberation_tracker.py` | Granular |
+| `record_note` | `cstp.recordThought` | `a2a/cstp/deliberation_tracker.py` | Granular |
 | `ready` | `cstp.ready` | `a2a/cstp/ready_service.py` | **Primary** |
 | `link_decisions` | `cstp.linkDecisions` | `a2a/cstp/graph_service.py` | Graph |
 | `get_graph` | `cstp.getGraph` | `a2a/cstp/graph_service.py` | Graph |

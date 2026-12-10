@@ -4,7 +4,7 @@
 Connects to the CSTP server via MCP and demonstrates the full
 decision intelligence workflow:
   1. pre_action (query + guardrails + auto-record)
-  2. record_thought (capture reasoning)
+  2. record_note (one-line decision notes)
   3. update_decision (finalize)
   4. get_session_context (accumulated intelligence)
   5. ready (check what needs attention)
@@ -63,7 +63,7 @@ async def call_tool(session: ClientSession, name: str, args: dict) -> dict:
 async def scenario_architecture_decision(session: ClientSession) -> None:
     """Scenario 1: Full architecture decision workflow via MCP.
 
-    Demonstrates: pre_action → record_thought → update_decision
+    Demonstrates: pre_action → record_note → update_decision
     """
     logger.info("=" * 60)
     logger.info("SCENARIO 1: Architecture Decision")
@@ -96,35 +96,25 @@ async def scenario_architecture_decision(session: ClientSession) -> None:
 
     await asyncio.sleep(2)
 
-    # Step 2: Record micro-thoughts during deliberation
-    # FORGE protocol: minimum 10 atomic signals per decision
-    logger.info("\n💭 Step 2: record_thought (micro-thought stream)")
+    # Step 2: Add up to three one-line decision notes
+    logger.info("\n📝 Step 2: record_note (decision notes)")
 
-    thoughts = [
-        "per-request connections waste ~3ms on TCP handshake alone",
-        "at 500 req/s that's 1.5 seconds of pure handshake overhead",
-        "connection pooling amortizes handshake across requests",
-        "pool size of 10-20 covers our P99 concurrent query count",
-        "risk: pool exhaustion under load spikes",
-        "mitigation: max_overflow parameter handles burst traffic",
-        "SQLAlchemy pool has built-in overflow and timeout support",
-        "wait — do we need cross-process pooling? pgbouncer handles that",
-        "no — single process per container, in-process pool is fine",
-        "pool_timeout=30s prevents indefinite waits on exhaustion",
-        "connection health checks prevent stale connection errors",
-        "decision: in-process pool with pool_size=15, max_overflow=5",
+    notes = [
+        "Requirement: 500 req/s without paying a TCP handshake per request",
+        "Choice: in-process pool with pool_size=15, max_overflow=5",
+        "Rejected: pgbouncer, since each container runs a single process",
     ]
 
-    for i, thought in enumerate(thoughts, 1):
-        await call_tool(session, "record_thought", {
-            "text": thought,
+    for i, note in enumerate(notes, 1):
+        await call_tool(session, "record_note", {
+            "text": note,
             "decision_id": decision_id,
             "agent_id": AGENT_ID,
         })
-        logger.info(f"  💭 {i}/{len(thoughts)}: {thought[:60]}")
+        logger.info(f"  📝 {i}/{len(notes)}: {note[:60]}")
         await asyncio.sleep(0.5)
 
-    logger.info(f"  Recorded {len(thoughts)} micro-thoughts")
+    logger.info(f"  Recorded {len(notes)} notes")
 
     await asyncio.sleep(2)
 

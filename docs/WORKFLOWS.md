@@ -58,11 +58,11 @@ Returns past decisions with outcomes:
 }
 ```
 
-Returns `decisionId` for use in subsequent `record_thought` and `update_decision` calls.
+Returns `decisionId` for use in subsequent `record_note` and `update_decision` calls.
 
 ### Phase 2: Implementation (During Coding)
 
-Capture reasoning as you code using `record_thought`:
+Add short decision notes as you code with the `record_note` MCP tool (JSON-RPC method `cstp.recordThought`):
 
 ```json
 { "method": "cstp.recordThought", "params": { "text": "Using Pydantic for validation - type safety + auto-docs", "decision_id": "<decisionId>" } }
